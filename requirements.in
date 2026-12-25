@@ -1,0 +1,17 @@
+mcp==1.30.0
+httpx[socks]==0.28.1
+beautifulsoup4==4.15.0
+playwright==1.64.1
+pymupdf==1.28.2
+python-docx==1.2.0
+python-pptx==1.0.2
+openpyxl==3.1.5
+pillow==12.3.0
+pytesseract==0.3.13
+cryptography==50.0.2
+pypdf==6.21.4
+defusedxml==0.7.1
+secretstorage==3.5.0; sys_platform == "linux"
+pywin32>=308; sys_platform == "win32"
+portalocker>=3,<4
+tzdata

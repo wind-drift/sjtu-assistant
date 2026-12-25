@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+base=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+if [ ! -x "$base/.venv/bin/python" ]; then echo "Run sh install.sh first." >&2; exit 1; fi
+exec "$base/.venv/bin/python" -X utf8 -B "$base/app/cli.py" "$@"

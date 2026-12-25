@@ -1,0 +1,959 @@
+{
+  "canvas_status": {
+    "name": "status",
+    "description": "Check Canvas login at the start of each task. If reauth_command is returned, show it verbatim in a shell code block and ask the user to run it locally, complete manual login, and tell you to retry. Never returns credentials.",
+    "inputSchema": {
+      "properties": {},
+      "title": "statusArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  "canvas_browse": {
+    "name": "browse",
+    "description": "List account/course sections or a collection page, including classroom recordings and captions. The root is a local navigation menu and does not verify Canvas access. Use status and read a concrete collection to verify access. Use next_cursor to continue.",
+    "inputSchema": {
+      "properties": {
+        "parent": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parent"
+        },
+        "cursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cursor"
+        },
+        "limit": {
+          "default": 30,
+          "title": "Limit",
+          "type": "integer"
+        }
+      },
+      "title": "browseArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  "canvas_search": {
+    "name": "search",
+    "description": "Search a bounded batch of Canvas text/metadata. Scope to a recording collection/recording/caption ID to search captions. Check error and coverage before reporting no matches. After a temporary error, resolve it and continue with the same query and next_cursor. Ordinary course search excludes caption/file bodies.",
+    "inputSchema": {
+      "properties": {
+        "query": {
+          "title": "Query",
+          "type": "string"
+        },
+        "parent": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parent"
+        },
+        "cursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cursor"
+        },
+        "budget": {
+          "default": 15,
+          "title": "Budget",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "title": "searchArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  "canvas_fetch": {
+    "name": "fetch",
+    "description": "Read a discovered resource's text, source link, child sections and embedded resource handles. Continue with next_offset. Does not mark inbox messages read, start quizzes or submit anything.",
+    "inputSchema": {
+      "properties": {
+        "resource_id": {
+          "title": "Resource Id",
+          "type": "string"
+        },
+        "offset": {
+          "default": 0,
+          "title": "Offset",
+          "type": "integer"
+        },
+        "length": {
+          "default": 12000,
+          "title": "Length",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "resource_id"
+      ],
+      "title": "fetchArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  "canvas_read_file": {
+    "name": "read_file",
+    "description": "Read timed existing subtitle segments from a discovered caption ID, or extract PDF/Office/text/image files. start is zero-based; follow next_start. Caption segments retain start/end seconds, text, recording metadata and original source. VTT/SRT files are normalized. Never downloads video or starts ASR. ocr=true is local image OCR only.",
+    "inputSchema": {
+      "properties": {
+        "resource_id": {
+          "title": "Resource Id",
+          "type": "string"
+        },
+        "start": {
+          "default": 0,
+          "title": "Start",
+          "type": "integer"
+        },
+        "count": {
+          "default": 3,
+          "title": "Count",
+          "type": "integer"
+        },
+        "ocr": {
+          "default": false,
+          "title": "Ocr",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "resource_id"
+      ],
+      "title": "read_fileArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  "canvas_read_image": {
+    "name": "read_image",
+    "description": "View a discovered image file or a PDF page (one-based page). Returns source metadata and an actual PNG image; no arbitrary URLs or local paths accepted.",
+    "inputSchema": {
+      "properties": {
+        "resource_id": {
+          "title": "Resource Id",
+          "type": "string"
+        },
+        "page": {
+          "default": 1,
+          "title": "Page",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "resource_id"
+      ],
+      "title": "read_imageArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  "jw_catalog": {
+    "name": "jw_catalog",
+    "description": "验证本人教务登录，列出可用查询及仅能在浏览器打开的外部入口，不返回学号姓名。",
+    "inputSchema": {
+      "properties": {},
+      "title": "jw_catalogArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "jw_catalogDictOutput",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  "jw_options": {
+    "name": "jw_options",
+    "description": "查看指定查询的筛选项、当前值和分栏。长列表用 option_key 展开。filters 可先指定学年学期以查看周次日期。",
+    "inputSchema": {
+      "properties": {
+        "topic": {
+          "enum": [
+            "个人培养方案",
+            "个人课表查询",
+            "查询个人信息",
+            "课程对照表",
+            "培养计划课程查询",
+            "选课名单查询",
+            "学生成绩查询",
+            "学生成绩明细查询",
+            "GPA/学积分查询",
+            "考试信息查询",
+            "专业培养计划查询",
+            "教学进度查询导出",
+            "上课课程查询",
+            "学生修业情况查询",
+            "学生辅修学业情况查询",
+            "学生课表查询（按周次）"
+          ],
+          "title": "Topic",
+          "type": "string"
+        },
+        "option_key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Option Key"
+        },
+        "filters": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Filters"
+        }
+      },
+      "required": [
+        "topic"
+      ],
+      "title": "jw_optionsArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "jw_optionsDictOutput",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  "jw_query": {
+    "name": "jw_query",
+    "description": "只读查询。filters 用 jw_options 返回的字段和显示文字，如 {\"xnm\":\"2026-2027\",\"xqm\":\"1\",\"zs\":\"14\"}（按周课表）。考试用 cx_xnm、cx_xqm。section 选分栏，page 从 1 起，成绩明细可用 row 展开本页第几门。缺省用网站默认值。请引用 source，检查 selected、warning 和 next_page。",
+    "inputSchema": {
+      "properties": {
+        "topic": {
+          "enum": [
+            "个人培养方案",
+            "个人课表查询",
+            "查询个人信息",
+            "课程对照表",
+            "培养计划课程查询",
+            "选课名单查询",
+            "学生成绩查询",
+            "学生成绩明细查询",
+            "GPA/学积分查询",
+            "考试信息查询",
+            "专业培养计划查询",
+            "教学进度查询导出",
+            "上课课程查询",
+            "学生修业情况查询",
+            "学生辅修学业情况查询",
+            "学生课表查询（按周次）"
+          ],
+          "title": "Topic",
+          "type": "string"
+        },
+        "filters": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Filters"
+        },
+        "section": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Section"
+        },
+        "page": {
+          "default": 1,
+          "maximum": 50000,
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        },
+        "row": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Row"
+        }
+      },
+      "required": [
+        "topic"
+      ],
+      "title": "jw_queryArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "jw_queryDictOutput",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  "jcourse_course_filters": {
+    "name": "jcourse_course_filters",
+    "description": "读取可用的院系、学分、课程类别、目标年级、语言和学期筛选项。",
+    "inputSchema": {
+      "properties": {},
+      "title": "jcourse_course_filtersArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "jcourse_course_filtersDictOutput",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  "jcourse_get_course": {
+    "name": "jcourse_get_course",
+    "description": "按课程 ID 读取课程详情、历年开课学期、教师、关联课程及评分分布。",
+    "inputSchema": {
+      "properties": {
+        "course_id": {
+          "maximum": 2147483647,
+          "minimum": 1,
+          "title": "Course Id",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "course_id"
+      ],
+      "title": "jcourse_get_courseArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "jcourse_get_courseDictOutput",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  "jcourse_get_review": {
+    "name": "jcourse_get_review",
+    "description": "按评价 ID 读取完整正文、星级、开课学期、赞踩数和原文链接。",
+    "inputSchema": {
+      "properties": {
+        "review_id": {
+          "maximum": 2147483647,
+          "minimum": 1,
+          "title": "Review Id",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "review_id"
+      ],
+      "title": "jcourse_get_reviewArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "jcourse_get_reviewDictOutput",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  "jcourse_list_reviews": {
+    "name": "jcourse_list_reviews",
+    "description": "按课程、学期、星级或关键词查评价。略长正文可通过评价 ID 读全文。",
+    "inputSchema": {
+      "properties": {
+        "course_id": {
+          "anyOf": [
+            {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Course Id"
+        },
+        "q": {
+          "default": "",
+          "maxLength": 100,
+          "title": "Q",
+          "type": "string"
+        },
+        "semester": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Semester"
+        },
+        "rating": {
+          "anyOf": [
+            {
+              "maximum": 5,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rating"
+        },
+        "order_by": {
+          "default": "like_count",
+          "enum": [
+            "like_count",
+            "created_at",
+            "updated_at"
+          ],
+          "title": "Order By",
+          "type": "string"
+        },
+        "page": {
+          "default": 1,
+          "maximum": 100000,
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        },
+        "page_size": {
+          "default": 8,
+          "maximum": 30,
+          "minimum": 1,
+          "title": "Page Size",
+          "type": "integer"
+        }
+      },
+      "title": "jcourse_list_reviewsArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "jcourse_list_reviewsDictOutput",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  "jcourse_review_trend": {
+    "name": "jcourse_review_trend",
+    "description": "读取一门课程按开课学期汇总的平均评分和评价数量。",
+    "inputSchema": {
+      "properties": {
+        "course_id": {
+          "maximum": 2147483647,
+          "minimum": 1,
+          "title": "Course Id",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "course_id"
+      ],
+      "title": "jcourse_review_trendArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "jcourse_review_trendDictOutput",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  "jcourse_search_courses": {
+    "name": "jcourse_search_courses",
+    "description": "按课程名、课程代码或院系查询，返回教师、评分及课程链接。",
+    "inputSchema": {
+      "properties": {
+        "q": {
+          "default": "",
+          "maxLength": 100,
+          "title": "Q",
+          "type": "string"
+        },
+        "department": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Department"
+        },
+        "order_by": {
+          "anyOf": [
+            {
+              "enum": [
+                "rating_score",
+                "rating_count",
+                "rating_avg"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Order By"
+        },
+        "has_review": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Has Review"
+        },
+        "page": {
+          "default": 1,
+          "maximum": 100000,
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        },
+        "page_size": {
+          "default": 10,
+          "maximum": 30,
+          "minimum": 1,
+          "title": "Page Size",
+          "type": "integer"
+        }
+      },
+      "title": "jcourse_search_coursesArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "jcourse_search_coursesDictOutput",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  "jcourse_search_teachers": {
+    "name": "jcourse_search_teachers",
+    "description": "按姓名或院系查教师，返回教师 ID、院系、职称和网页链接。",
+    "inputSchema": {
+      "properties": {
+        "q": {
+          "default": "",
+          "maxLength": 100,
+          "title": "Q",
+          "type": "string"
+        },
+        "department": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Department"
+        },
+        "page": {
+          "default": 1,
+          "maximum": 100000,
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        },
+        "page_size": {
+          "default": 10,
+          "maximum": 30,
+          "minimum": 1,
+          "title": "Page Size",
+          "type": "integer"
+        }
+      },
+      "title": "jcourse_search_teachersArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "jcourse_search_teachersDictOutput",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  "jcourse_status": {
+    "name": "jcourse_status",
+    "description": "检查选课社区授权状态。首次使用或密钥失效时请在本机手动授权。",
+    "inputSchema": {
+      "properties": {},
+      "title": "jcourse_statusArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "jcourse_statusDictOutput",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  "jcourse_teacher_courses": {
+    "name": "jcourse_teacher_courses",
+    "description": "读取指定教师的课程，可用关键词筛选，并返回课程和教师链接。",
+    "inputSchema": {
+      "properties": {
+        "teacher_id": {
+          "maximum": 2147483647,
+          "minimum": 1,
+          "title": "Teacher Id",
+          "type": "integer"
+        },
+        "q": {
+          "default": "",
+          "maxLength": 100,
+          "title": "Q",
+          "type": "string"
+        },
+        "page": {
+          "default": 1,
+          "maximum": 100000,
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        },
+        "page_size": {
+          "default": 10,
+          "maximum": 30,
+          "minimum": 1,
+          "title": "Page Size",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "teacher_id"
+      ],
+      "title": "jcourse_teacher_coursesArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "jcourse_teacher_coursesDictOutput",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  "shuiyuan_whoami": {
+    "name": "whoami",
+    "description": "只读查看当前授权的水源账号，仅返回用户名、显示名、用户编号和主页。",
+    "inputSchema": {
+      "properties": {},
+      "title": "whoamiArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  "shuiyuan_search": {
+    "name": "search",
+    "description": "搜索水源普通论坛帖子。支持 topic、category、order 等过滤；禁止私信搜索。",
+    "inputSchema": {
+      "properties": {
+        "query": {
+          "title": "Query",
+          "type": "string"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "title": "searchArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  "shuiyuan_list_topics": {
+    "name": "list_topics",
+    "description": "浏览最新话题或按 category_id 浏览，page 从 0 开始。",
+    "inputSchema": {
+      "properties": {
+        "category_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Category Id"
+        },
+        "page": {
+          "default": 0,
+          "title": "Page",
+          "type": "integer"
+        }
+      },
+      "title": "list_topicsArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  "shuiyuan_fetch": {
+    "name": "fetch",
+    "description": "读取返回的 topic/post/next_id 或规范水源话题 URL；page:faq 等读取站内说明页。",
+    "inputSchema": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "fetchArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  "shuiyuan_read_file": {
+    "name": "read_file",
+    "description": "提取帖子附件的文本或表格；用 next_offset 分页。只读，不执行宏或脚本。",
+    "inputSchema": {
+      "properties": {
+        "resource_id": {
+          "title": "Resource Id",
+          "type": "string"
+        },
+        "offset": {
+          "default": 0,
+          "title": "Offset",
+          "type": "integer"
+        },
+        "limit": {
+          "default": 20000,
+          "title": "Limit",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "resource_id"
+      ],
+      "title": "read_fileArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  "shuiyuan_read_image": {
+    "name": "read_image",
+    "description": "读取 fetch 返回的图片标识，以实际图像内容返回，不接受任意 URL 或本机路径。",
+    "inputSchema": {
+      "properties": {
+        "resource_id": {
+          "title": "Resource Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "resource_id"
+      ],
+      "title": "read_imageArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  }
+}
