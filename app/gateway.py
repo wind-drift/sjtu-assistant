@@ -10,7 +10,7 @@ from mcp.server.lowlevel import Server
 from mcp.server.stdio import stdio_server
 
 from catalog import connect
-from common import BIN, ROOT, ROUTES, STATE, TOOLS, env
+from common import VERSION, BIN, ROOT, ROUTES, STATE, TOOLS, env
 
 SCHEMAS = json.loads((ROOT / "catalog.json").read_text(encoding="utf-8"))
 HINT = mt.ToolAnnotations(
@@ -21,7 +21,7 @@ Canvas 先 canvas_status 再 canvas_browse、canvas_fetch，课堂录制只可�
 教务先 jw_catalog 再 jw_options、jw_query，核对学期。水源先 shuiyuan_search 或 shuiyuan_list_topics，再读取原帖和资源。
 选课社区按 next_page 继续。保留各站来源链接、分页范围和错误提示。跨站核对课程号、教师、教学班和学期，区分官方通知与个人评价。
 需要登录时只向本人展示返回的本机命令，禁止代执行登录、展示凭证或在聊天收集密钥。登录后重试原查询。"""
-server = Server("sjtu-assistant", version="0.2.0", instructions=INSTRUCTIONS)
+server = Server("sjtu-assistant", version=VERSION, instructions=INSTRUCTIONS)
 
 
 def answer(data, error=False):

@@ -7,7 +7,6 @@ python-docx==1.2.0
 python-pptx==1.0.2
 openpyxl==3.1.5
 pillow==12.3.0
-pytesseract==0.3.13
 cryptography==50.0.2
 pypdf==6.21.4
 defusedxml==0.7.1
@@ -15,3 +14,5 @@ secretstorage==3.5.0; sys_platform == "linux"
 pywin32>=308; sys_platform == "win32"
 portalocker>=3,<4
 tzdata
+tesserocr==2.13.0
+PySide6-Essentials==6.8.3

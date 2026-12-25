@@ -1,0 +1,42 @@
+name: Desktop checks
+on:
+  push:
+    branches: [main, v0.3.0]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    name: Test on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      SJTU_BOOTSTRAP: force
+      QT_QPA_PLATFORM: offscreen
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: '交大 测试'
+      - name: Install and test on Windows
+        if: runner.os == 'Windows'
+        shell: cmd
+        working-directory: '交大 测试'
+        run: |
+          call install.cmd || exit /b 1
+          call sjtu.cmd doctor || exit /b 1
+          .venv\Scripts\python.exe -B tests\check.py -v || exit /b 1
+          if exist tests\desktop.py .venv\Scripts\python.exe -B tests\desktop.py -v
+      - name: Install and test on Linux
+        if: runner.os == 'Linux'
+        working-directory: '交大 测试'
+        run: |
+          sh install.sh
+          ./sjtu doctor
+          .venv/bin/python -B tests/check.py -v
+          if test -e tests/desktop.py; then .venv/bin/python -B tests/desktop.py -v; fi

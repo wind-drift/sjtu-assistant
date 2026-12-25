@@ -1,7 +1,8 @@
 """Single local entry point. Stdio only, no remote management tools."""
 
 import os, sys, asyncio, json, subprocess, argparse, shutil, getpass, webbrowser
-from common import STATE, ROOT, TOOLS, ROUTES, BIN, secret, env
+from resources_local import install_ocr, install_tunnel, tunnel_binary, ocr_ok
+from common import VERSION, STATE, ROOT, TOOLS, ROUTES, BIN, secret, env
 
 
 def worker(site):
@@ -110,7 +111,7 @@ async def doctor():
         "Chromium",
         "OK" if ready else "未检测到或驱动异常，请运行 browser-install 后复查",
     )
-    print("Tesseract OCR", "OK" if shutil.which("tesseract") else "未安装（可选）")
+    print("Tesseract OCR", "OK" if ocr_ok() else "未安装（可选）")
     return all(await asyncio.gather(*(check(s) for s in TOOLS)))
 
 
@@ -181,7 +182,7 @@ def tunnel(setup):
     import re
     from pathlib import Path
 
-    executable = shutil.which("tunnel-client")
+    executable = tunnel_binary()
     if not executable:
         sys.exit("请先将 OpenAI 官方 tunnel-client 加入 PATH。")
     profile = STATE / "gateway.yaml"
@@ -252,7 +253,7 @@ def menu():
         ("清除本机四站授权和统一会话", ["logout"]),
     ]
     while True:
-        print("\n交大助手 0.2.0  |  个人只读版")
+        print(f"\n交大助手 {VERSION}  |  个人只读版")
         for i, (title, _) in enumerate(entries, 1):
             print(f"  {i:2}. {title}")
         n = input("输入序号，0 退出 > ").strip()
@@ -295,6 +296,8 @@ def main():
         "tunnel-start",
         "tunnel-remove",
         "browser-install",
+        "ocr-install",
+        "tunnel-install",
     ):
         sub.add_parser(cmd)
     a = sub.add_parser("login")
@@ -334,6 +337,10 @@ def main():
             from login import forget
 
             forget()
+        case "ocr-install":
+            install_ocr()
+        case "tunnel-install":
+            install_tunnel()
         case "browser-install":
             return (
                 subprocess.run(

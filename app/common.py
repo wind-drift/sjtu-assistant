@@ -142,3 +142,6 @@ def env():
         **{k: v for k, v in os.environ.items() if k.upper() in allowed},
         "PYTHONUTF8": "1",
     }
+
+
+VERSION = "0.3.0"

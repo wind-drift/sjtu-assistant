@@ -4,33 +4,73 @@ from __future__ import annotations
 
 import io
 import json
-import shutil
 import zipfile
 from pathlib import Path
 
 from .core import CanvasError
 
 
-def ocr_image(image, language="chi_sim+eng") -> str:
-    if not shutil.which("tesseract"):
-        raise CanvasError(
-            "ocr_unavailable",
-            "本机未安装 Tesseract；请安装 tesseract-ocr 和 chi_sim/eng 语言包。可使用 read_image 查看原图。",
-        )
-    import pytesseract
+def line_layout(image):
+    """Use single-line segmentation only for a wide, uninterrupted band of ink."""
+    from PIL import ImageOps
 
-    available = set(pytesseract.get_languages())
-    languages = [x for x in language.split("+") if x in available]
-    if set(language.split("+")) - available:
+    sample = image.convert("L")
+    sample.thumbnail((1400, 1400))
+    if sample.width < 2 or sample.height < 2:
+        return False
+    if (
+        sum(
+            sample.getpixel(p)
+            for p in (
+                (0, 0),
+                (0, sample.height - 1),
+                (sample.width - 1, 0),
+                (sample.width - 1, sample.height - 1),
+            )
+        )
+        < 512
+    ):
+        sample = ImageOps.invert(sample)
+    ink = sample.point(lambda x: 255 if x < 165 else 0)
+    bounds = ink.getbbox()
+    if not bounds:
+        return False
+    crop = ink.crop(bounds)
+    if crop.width < crop.height * 3 or crop.height < 6:
+        return False
+    rows = crop.getprojection()[1]
+    return "0" * max(2, crop.height // 18) not in "".join(map(str, rows))
+
+
+def ocr_image(image, language="chi_sim+eng") -> str:
+    from resources_local import DATA
+    from PIL import Image
+
+    if any(
+        not (DATA / (lang + ".traineddata")).is_file() for lang in language.split("+")
+    ):
         raise CanvasError(
             "ocr_language_missing",
-            "OCR 语言包不完整，需要 chi_sim 与 eng；没有把缺少语言的结果当作完整正文。",
+            "请在交大助手设置中安装中英文识别包，或运行 ocr-install。",
         )
+    if image.width * image.height > 24_000_000:
+        raise CanvasError("image_too_large", "图片超过 2400 万像素。")
     try:
-        return pytesseract.image_to_string(image, lang="+".join(languages), timeout=25)
-    except (RuntimeError, pytesseract.TesseractError):
+        import tesserocr as tess
+
+        if image.mode in ("RGBA", "LA", "P"):
+            rgba = image.convert("RGBA")
+            image = Image.new("RGB", rgba.size, "white")
+            image.paste(rgba, mask=rgba.getchannel("A"))
+        mode = tess.PSM.SINGLE_LINE if line_layout(image) else tess.PSM.AUTO
+        with tess.PyTessBaseAPI(path=str(DATA), lang=language, psm=mode) as engine:
+            engine.SetImage(image.convert("RGB"))
+            if not engine.Recognize(timeout=25000):
+                raise RuntimeError("OCR timeout")
+            return engine.GetUTF8Text()
+    except (ImportError, RuntimeError, OSError):
         raise CanvasError(
-            "ocr_failed", "本地 OCR 失败或超过 25 秒。请使用 read_image 查看此页。"
+            "ocr_failed", "本地图片识别失败，请检查语言包或缩小图片。"
         ) from None
 
 
