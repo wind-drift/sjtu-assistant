@@ -2,24 +2,24 @@
 
 在 Codex、ChatGPT 或其他 MCP 客户端里查交大课表、作业和课程评价。四个站点按需授权，查询使用你自己的账号。个人维护的非官方项目。
 
-**[下载 Windows x64 试用版](https://github.com/wind-drift/sjtu-assistant/releases/download/v0.2.0/SJTU-Assistant-0.2.0-Windows-x64.zip)**　·　**[下载 Linux x64 版](https://github.com/wind-drift/sjtu-assistant/releases/download/v0.2.0/SJTU-Assistant-0.2.0-Linux-x64.zip)**　·　[安装与授权指南](GUIDE.md)　·　[版本记录和校验文件](https://github.com/wind-drift/sjtu-assistant/releases)
+**[下载 Windows x64 试用版](https://github.com/wind-drift/sjtu-assistant/releases/download/v0.3.0/SJTU-Assistant-0.3.0-Windows-x64.zip)**　·　**[下载 Linux x64 版](https://github.com/wind-drift/sjtu-assistant/releases/download/v0.3.0/SJTU-Assistant-0.3.0-Linux-x64.zip)**　·　[安装与授权指南](GUIDE.md)　·　[版本记录和校验文件](https://github.com/wind-drift/sjtu-assistant/releases)
+
+![交大助手桌面版的四站授权界面](https://raw.githubusercontent.com/wind-drift/sjtu-assistant/v0.3.0/docs/home.png)
 
 ## 第一次使用
 
-准备 **uv 或 64 位 Python 3.12**，将对应系统的 ZIP 完整解压到固定位置。首次安装会联网下载依赖和 Chromium。
+完整解压到个人目录后，固定文件夹位置。首次安装需要联网，安装程序会准备 Python 3.12、Chromium 和中英文识别资源。无需预装 Python 或单独安装 Tesseract。
 
-| 系统 | 安装 | 打开中文菜单 |
+| 系统 | 安装 | 打开桌面助手 |
 | --- | --- | --- |
 | Windows x64 | 双击 `install.cmd` | 双击 `sjtu.cmd` |
 | Linux x64 桌面 | 在解压目录运行 `sh install.sh` | 运行 `./sjtu` |
 
-1. 选择 **3** 登录 Canvas 和教务网，**5** 授权水源，**6** 授权选课社区。可以只开通需要的站点。
-2. 选择 **7** 检查自己的授权。选择 **2** 注册到本机 Codex，或选择 **8** 生成其他客户端的 MCP 配置。
-3. 重新打开客户端，新建对话试试「列出 Canvas 上未来七天截止的作业，按上海时间排序，附原链接」。
+1. 在「站点授权」登录自己需要的站点，点击「在线检查四站」确认。只使用部分站点也可以。
+2. 在「本机连接」添加到 Codex 或复制其他客户端的 MCP 配置。接入 ChatGPT 请使用「ChatGPT」页的个人隧道向导，需要相应账号权限。
+3. 重启客户端并新建对话，试试「列出 Canvas 上未来七天截止的作业，按上海时间排序，附原链接」。
 
-**接入 ChatGPT** 需要个人隧道和相应的账号权限。请按[连接指南](GUIDE.md)使用菜单 **9** 和 **10**。无需隧道即可在本机使用支持 stdio 的 MCP 客户端。
-
-Windows 版已在 Wine 中验证工具加载、通信和凭据存取。原生 Windows 上的安装、浏览器登录及客户端连接仍待实测。
+**从 v0.2.0 升级** 请先看[迁移步骤](GUIDE.md#升级与卸载)。桌面版可以在支持系统托盘的环境中后台运行，自动检查更新和授权失效提醒默认关闭。Windows 仍标为试用版，真实校园账号登录与个人 ChatGPT 连接需要使用者独立验证。
 
 ## 可以查什么
 
