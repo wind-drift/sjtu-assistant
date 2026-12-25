@@ -46,6 +46,7 @@ def install_ocr():
 def ocr_ok():
     try:
         import tesserocr
+        tesserocr.tesseract_version()
 
         return all(
             digest((DATA / (lang + ".traineddata")).read_bytes()) == sha

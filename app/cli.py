@@ -26,7 +26,7 @@ def prompt(label):
     return getpass.getpass(label).strip()
 
 
-def authorize(site, remember):
+def authorize(site, remember, supplied=None):
     if site in ("jw", "canvas", "both"):
         from login import attempt
 
@@ -42,8 +42,9 @@ def authorize(site, remember):
             "浏览器中创建个人选课社区 API 密钥，复制到本机终端，勿发给聊天。",
             access.KEY_PAGE,
         )
-        webbrowser.open(access.KEY_PAGE)
-        key = prompt("选课社区密钥（隐藏输入）> ")
+        if supplied is None:
+            webbrowser.open(access.KEY_PAGE)
+        key = supplied if supplied is not None else prompt("选课社区密钥（隐藏输入）> ")
         if not access.KEY_FORMAT.fullmatch(key):
             print("密钥格式不正确。")
             return False
@@ -52,6 +53,9 @@ def authorize(site, remember):
     elif site == "shuiyuan":
         from shuiyuan_readonly import auth
 
+        if supplied is not None:
+            auth.finish(supplied)
+            return True
         url = auth.start()
         print("在浏览器确认 Shuiyuan Read Only 只申请 read 权限。请勿分享授权链接。")
         if not webbrowser.open(url):
@@ -165,12 +169,18 @@ def codex(action):
             "未找到 Codex CLI。请用 config 命令查看通用 MCP 配置，或先安装 Codex CLI。"
         )
     name = "sjtu_community"
-    if action == "remove":
-        return subprocess.run([executable, "mcp", "remove", name]).returncode == 0
     result = subprocess.run(
         [executable, "mcp", "list", "--json"], capture_output=True, check=True
     )
-    if any(x["name"] == name for x in json.loads(result.stdout)):
+    current = next(
+        (item for item in json.loads(result.stdout) if item["name"] == name), None
+    )
+    if action == "remove":
+        transport = (current or {}).get("transport", {})
+        if str(ROOT / "cli.py") not in transport.get("args", []):
+            sys.exit("没有找到指向当前目录的注册，未移除其他配置。")
+        return subprocess.run([executable, "mcp", "remove", name]).returncode == 0
+    if current:
         sys.exit("已注册 sjtu_community。如需更换位置，请先执行 codex-remove。")
     return (
         subprocess.run([executable, "mcp", "add", name, "--", *command()]).returncode
@@ -178,7 +188,7 @@ def codex(action):
     )
 
 
-def tunnel(setup):
+def tunnel(setup, supplied=None, background=False):
     import re
     from pathlib import Path
 
@@ -189,10 +199,16 @@ def tunnel(setup):
     if setup:
         if profile.exists():
             sys.exit("已有隧道配置，请勿重复创建。")
-        tid = input("个人 Tunnel ID > ").strip()
+        tid = (
+            supplied[0] if supplied is not None else input("个人 Tunnel ID > ").strip()
+        )
         if not re.fullmatch(r"tunnel_(?:[a-z0-9]{4}_)?[a-z0-9]{32}", tid):
             sys.exit("隧道 ID 格式错误。")
-        key = prompt("本人隧道运行密钥（隐藏输入）> ")
+        key = (
+            supplied[1]
+            if supplied is not None
+            else prompt("本人隧道运行密钥（隐藏输入）> ")
+        )
         if not key.startswith("sk-") or any(c.isspace() for c in key):
             sys.exit("运行密钥格式错误。")
         cmd = " ".join(
@@ -228,13 +244,18 @@ def tunnel(setup):
     key = secret("tunnel-runtime")
     if not key:
         sys.exit("运行密钥不可用。")
-    return (
-        subprocess.run(
-            [executable, "run", "--profile-file", str(profile), "--log.level", "warn"],
-            env={**env(), "CONTROL_PLANE_API_KEY": key},
-        ).returncode
-        == 0
-    )
+    args = [executable, "run", "--profile-file", str(profile), "--log.level", "warn"]
+    environment = {**env(), "CONTROL_PLANE_API_KEY": key}
+    if background:
+        return subprocess.Popen(
+            args,
+            env=environment,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+    return subprocess.run(args, env=environment).returncode == 0
 
 
 def menu():
@@ -281,10 +302,20 @@ def main():
     os.umask(0o077)
     STATE.mkdir(mode=0o700, parents=True, exist_ok=True)
     if len(sys.argv) == 1:
-        return menu()
+        sys.argv.append(
+            "gui"
+            if (
+                os.name == "nt"
+                or os.environ.get("DISPLAY")
+                or os.environ.get("WAYLAND_DISPLAY")
+            )
+            else "menu"
+        )
     p = argparse.ArgumentParser(prog=BIN, description="交大助手 · 个人只读 MCP")
     sub = p.add_subparsers(dest="cmd", required=True)
     for cmd in (
+        "gui",
+        "menu",
         "serve",
         "doctor",
         "logout",
@@ -309,6 +340,12 @@ def main():
     sub.add_parser("worker").add_argument("site", choices=list(TOOLS))
     args = p.parse_args()
     match args.cmd:
+        case "gui":
+            from desktop import start
+
+            return start()
+        case "menu":
+            return menu()
         case "worker":
             worker(args.site)
         case "serve":

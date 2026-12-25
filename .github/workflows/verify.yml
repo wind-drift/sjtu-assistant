@@ -16,6 +16,7 @@ jobs:
     timeout-minutes: 20
     env:
       SJTU_BOOTSTRAP: force
+      SJTU_TEST_TUNNEL: "1"
       QT_QPA_PLATFORM: offscreen
       PYTHONUTF8: '1'
     steps:
@@ -31,7 +32,7 @@ jobs:
           call install.cmd || exit /b 1
           call sjtu.cmd doctor || exit /b 1
           .venv\Scripts\python.exe -B tests\check.py -v || exit /b 1
-          if exist tests\desktop.py .venv\Scripts\python.exe -B tests\desktop.py -v
+          .venv\Scripts\python.exe -B tests\desktop.py -v
       - name: Install and test on Linux
         if: runner.os == 'Linux'
         working-directory: '交大 测试'
@@ -39,4 +40,4 @@ jobs:
           sh install.sh
           ./sjtu doctor
           .venv/bin/python -B tests/check.py -v
-          if test -e tests/desktop.py; then .venv/bin/python -B tests/desktop.py -v; fi
+          .venv/bin/python -B tests/desktop.py -v
