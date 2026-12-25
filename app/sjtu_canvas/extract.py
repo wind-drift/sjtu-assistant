@@ -56,19 +56,36 @@ def ocr_image(image, language="chi_sim+eng") -> str:
     if image.width * image.height > 24_000_000:
         raise CanvasError("image_too_large", "图片超过 2400 万像素。")
     try:
-        import tesserocr as tess
+        import subprocess, sys
+        from common import env
 
         if image.mode in ("RGBA", "LA", "P"):
             rgba = image.convert("RGBA")
             image = Image.new("RGB", rgba.size, "white")
             image.paste(rgba, mask=rgba.getchannel("A"))
-        mode = tess.PSM.SINGLE_LINE if line_layout(image) else tess.PSM.AUTO
-        with tess.PyTessBaseAPI(path=str(DATA), lang=language, psm=mode) as engine:
-            engine.SetImage(image.convert("RGB"))
-            if not engine.Recognize(timeout=25000):
-                raise RuntimeError("OCR timeout")
-            return engine.GetUTF8Text()
-    except (ImportError, RuntimeError, OSError):
+        layout = "line" if line_layout(image) else "auto"
+        worker = Path(__file__).with_name("ocr_worker.py")
+        proc = subprocess.run(
+            [
+                sys.executable,
+                "-I",
+                "-B",
+                str(worker),
+                str(image.width),
+                str(image.height),
+                layout,
+                language,
+            ],
+            cwd=DATA,
+            env=env(),
+            input=image.convert("RGB").tobytes(),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            timeout=30,
+            check=True,
+        )
+        return proc.stdout.decode("utf-8")
+    except (OSError, subprocess.SubprocessError, UnicodeError):
         raise CanvasError(
             "ocr_failed", "本地图片识别失败，请检查语言包或缩小图片。"
         ) from None

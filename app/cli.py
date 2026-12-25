@@ -341,7 +341,24 @@ def main():
     args = p.parse_args()
     match args.cmd:
         case "gui":
-            from desktop import start
+            try:
+                if (
+                    sys.platform == "linux"
+                    and os.environ.get("DISPLAY")
+                    and not (
+                        os.environ.get("WAYLAND_DISPLAY")
+                        or os.environ.get("QT_QPA_PLATFORM")
+                    )
+                ):
+                    import ctypes
+
+                    ctypes.CDLL("libxcb-cursor.so.0")
+                from desktop import start
+            except (ImportError, OSError):
+                print(
+                    "缺少桌面库。Linux 请检查 libegl1、libgl1 和 libxcb-cursor0。暂时进入文字菜单。"
+                )
+                return menu()
 
             return start()
         case "menu":
