@@ -4,8 +4,8 @@
 
 ## 首次安装
 
-1. [下载项目源码 ZIP](https://github.com/wind-drift/sjtu-assistant/archive/refs/heads/main.zip)，全部解压，进入 `integrations\dsh-windows`。如果拿到的是单独的 DSH 安装包，解压后直接进入含 `Install.cmd` 的目录。
-2. 核对来源后用普通用户双击本目录下的 **Install.cmd**。项目根目录的 `install.cmd` 只安装交大助手。安装成功会显示 `SJTU status connected tools 25` 和 `SJTU local tool call OK`。这一步会实际调用 Canvas 本地菜单，无需模型或交大账号。
+1. [下载 Windows x64 一键安装包](https://github.com/wind-drift/sjtu-assistant/releases/download/v0.3.0/SJTU-DSH-Windows-x64.zip)，全部解压到个人目录，打开含 `Install.cmd` 的文件夹。[SHA-256 校验文件](https://github.com/wind-drift/sjtu-assistant/releases/download/v0.3.0/SJTU-DSH-Windows-x64.zip.sha256)可用于核对下载是否完整。
+2. 核对来源后用普通用户双击本目录下的 **Install.cmd**。如果使用仓库源码，请进入 `integrations\dsh-windows` 目录运行脚本。安装成功会显示 `SJTU status connected tools 25` 和 `SJTU local tool call OK`。这一步会实际调用 Canvas 本地菜单，无需模型或交大账号。
 3. 在弹出的「交大助手」里点「登录 Canvas 和教务网」，在专用浏览器完成 jAccount 登录。水源和选课社区可分别授权，详见[站点授权](https://github.com/wind-drift/sjtu-assistant/blob/main/GUIDE.md#站点授权)。只授权想使用的网站即可。
 4. 从 Windows 开始菜单打开 **DeepSeek Harness - 交大助手**，保留启动窗口。浏览器打开本机页面后，按提示登录 DeepSeek 或在本机输入自己的 API Key。可用模型、额度与费用以 DeepSeek 账号为准。
 5. 在新对话里输入「请用 sjtu_community 查询选课社区的线性代数，列出一条结果和原链接」。如果只授权了 Canvas，可以问「请用交大助手列出未来七天截止的 Canvas 作业，按上海时间排序并附原链接」。核对工具名称再批准调用。

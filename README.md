@@ -2,24 +2,35 @@
 
 在 DeepSeek Harness、Codex、ChatGPT 或其他 MCP 客户端里查交大课表、作业和课程评价。四个站点按需授权，查询使用你自己的账号。个人维护的非官方项目。
 
-**想用 DeepSeek？** Windows x64 用户可以直接看[交大助手与 DeepSeek Harness 安装指南](https://github.com/wind-drift/sjtu-assistant/tree/main/integrations/dsh-windows)。安装脚本会同时准备助手和 DSH，无需 GPT、Codex 或个人隧道。
+## 下载安装
 
-**[下载 Windows x64 试用版](https://github.com/wind-drift/sjtu-assistant/releases/download/v0.3.0/SJTU-Assistant-0.3.0-Windows-x64.zip)**　·　**[下载 Linux x64 版](https://github.com/wind-drift/sjtu-assistant/releases/download/v0.3.0/SJTU-Assistant-0.3.0-Linux-x64.zip)**　·　[安装与授权指南](GUIDE.md)　·　[版本记录和校验文件](https://github.com/wind-drift/sjtu-assistant/releases)
-
-![交大助手桌面版的四站授权界面](https://raw.githubusercontent.com/wind-drift/sjtu-assistant/v0.3.0/docs/home.png)
-
-## 第一次使用
-
-完整解压到个人目录后，固定文件夹位置。首次安装需要联网，安装程序会准备 Python 3.12、Chromium 和中英文识别资源。无需预装 Python 或单独安装 Tesseract。
-
-| 系统 | 安装 | 打开桌面助手 |
+| 使用方式 | 安装包 | 解压后运行 |
 | --- | --- | --- |
-| Windows x64 | 双击 `install.cmd` | 双击 `sjtu.cmd` |
-| Linux x64 桌面 | 在解压目录运行 `sh install.sh` | 运行 `./sjtu` |
+| DeepSeek Harness · Windows x64 | **[下载交大助手 + DeepSeek 一键安装包](https://github.com/wind-drift/sjtu-assistant/releases/download/v0.3.0/SJTU-DSH-Windows-x64.zip)** | 双击 `Install.cmd` |
+| Codex、ChatGPT 等 · Windows x64 | [下载交大助手 Windows 试用版](https://github.com/wind-drift/sjtu-assistant/releases/download/v0.3.0/SJTU-Assistant-0.3.0-Windows-x64.zip) | 双击 `install.cmd`，再打开 `sjtu.cmd` |
+| Linux x64 桌面 | [下载交大助手 Linux 版](https://github.com/wind-drift/sjtu-assistant/releases/download/v0.3.0/SJTU-Assistant-0.3.0-Linux-x64.zip) | 运行 `sh install.sh`，再运行 `./sjtu` |
+
+### 用 DeepSeek 查询交大网站
+
+只需下载第一行的 ZIP。首次安装会联网下载交大助手、DeepSeek Harness（DSH）和运行环境，无需 GPT 账号、Codex 或个人隧道。
+
+1. 全部解压到个人目录，双击 `Install.cmd`，等待安装和自检完成。
+2. 在弹出的「交大助手」中登录需要的站点，点「在线检查四站」确认授权。
+3. 从开始菜单打开「DeepSeek Harness - 交大助手」，保留启动窗口。在浏览器里登录自己的 DeepSeek 账号或添加 API Key。
+
+试着问「列出 Canvas 上未来七天截止的作业，按上海时间排序，附原链接」。要排查连接问题，双击解压目录里的 `Check.cmd`。
+
+[DeepSeek 详细指南](https://github.com/wind-drift/sjtu-assistant/tree/main/integrations/dsh-windows) · [一键安装包 SHA-256](https://github.com/wind-drift/sjtu-assistant/releases/download/v0.3.0/SJTU-DSH-Windows-x64.zip.sha256) · [所有版本与校验文件](https://github.com/wind-drift/sjtu-assistant/releases)
+
+### 用 Codex、ChatGPT 或其他 MCP 客户端
+
+将对应系统的交大助手压缩包完整解压到固定的个人目录，按表格中的命令安装并启动。首次安装需要联网，无需预装 Python 或单独安装 Tesseract。
 
 1. 在「站点授权」登录自己需要的站点，点击「在线检查四站」确认。只使用部分站点也可以。
 2. 在「本机连接」添加到 Codex 或复制其他客户端的 MCP 配置。接入 ChatGPT 请使用「ChatGPT」页的个人隧道向导，需要相应账号权限。
-3. 重启客户端并新建对话，试试「列出 Canvas 上未来七天截止的作业，按上海时间排序，附原链接」。
+3. 重启客户端并新建对话。详见[安装与授权指南](GUIDE.md)。
+
+![交大助手桌面版的四站授权界面](https://raw.githubusercontent.com/wind-drift/sjtu-assistant/v0.3.0/docs/home.png)
 
 **从 v0.2.0 升级** 请先看[迁移步骤](GUIDE.md#升级与卸载)。桌面版可以在支持系统托盘的环境中后台运行，自动检查更新和授权失效提醒默认关闭。Windows 仍标为试用版，真实校园账号登录与个人 ChatGPT 连接需要使用者独立验证。
 
