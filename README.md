@@ -1,6 +1,8 @@
 # 交大助手 · SJTU Assistant
 
-在 Codex、ChatGPT 或其他 MCP 客户端里查交大课表、作业和课程评价。四个站点按需授权，查询使用你自己的账号。个人维护的非官方项目。
+在 DeepSeek Harness、Codex、ChatGPT 或其他 MCP 客户端里查交大课表、作业和课程评价。四个站点按需授权，查询使用你自己的账号。个人维护的非官方项目。
+
+**想用 DeepSeek？** Windows x64 用户可以直接看[交大助手与 DeepSeek Harness 安装指南](https://github.com/wind-drift/sjtu-assistant/tree/main/integrations/dsh-windows)。安装脚本会同时准备助手和 DSH，无需 GPT、Codex 或个人隧道。
 
 **[下载 Windows x64 试用版](https://github.com/wind-drift/sjtu-assistant/releases/download/v0.3.0/SJTU-Assistant-0.3.0-Windows-x64.zip)**　·　**[下载 Linux x64 版](https://github.com/wind-drift/sjtu-assistant/releases/download/v0.3.0/SJTU-Assistant-0.3.0-Linux-x64.zip)**　·　[安装与授权指南](GUIDE.md)　·　[版本记录和校验文件](https://github.com/wind-drift/sjtu-assistant/releases)
 

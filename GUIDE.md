@@ -32,6 +32,10 @@
 
 ## 连接客户端
 
+### DeepSeek Harness（Windows x64）
+
+按 [DSH 专用指南](https://github.com/wind-drift/sjtu-assistant/tree/main/integrations/dsh-windows)运行该目录的 `Install.cmd`。开始菜单里的「交大助手」管理站点授权，「DeepSeek Harness - 交大助手」启动本机对话页面。已在同一 Windows 用户下完成的交大助手 v0.3.0 授权可继续使用。DSH 使用独立配置，无需添加到 Codex 或创建 ChatGPT 隧道。
+
 ### 本机 Codex 与其他客户端
 
 如果已安装可从终端运行的 Codex CLI，点「本机连接 → 添加到 Codex」。重启 Codex 并新建对话。其他支持 stdio 的 MCP 客户端可以点「复制配置」，将 sjtu_community 条目合并到原有 mcpServers 中。复制内容包含本机路径，请勿公开。
